@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Elite Bulk Order Collection</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+body {margin:0;font-family:'Poppins',sans-serif;background:linear-gradient(120deg,#fdfbfb,#ebedee);} 
+.wrapper{display:flex;min-height:100vh;}
+.left{flex:1;background:linear-gradient(135deg,#667eea,#764ba2);color:white;padding:40px;display:flex;flex-direction:column;justify-content:center;}
+.right{flex:1;display:flex;justify-content:center;align-items:center;padding:20px;}
+.form-box{background:white;padding:25px;border-radius:16px;box-shadow:0 15px 35px rgba(0,0,0,0.1);width:100%;max-width:420px;}
+input{width:100%;padding:12px;margin:10px 0;border-radius:10px;border:1px solid #ddd;}
+button{width:100%;padding:14px;border:none;border-radius:10px;background:linear-gradient(135deg,#667eea,#764ba2);color:white;cursor:pointer;}
+.products{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:10px 0;}
+.product-card{border:2px solid #ddd;border-radius:10px;padding:12px;text-align:center;cursor:pointer;transition:0.3s;font-weight:500;}
+.product-card:hover{background:#f5f7ff;border-color:#667eea;}
+.product-card.selected{border-color:#667eea;background:#eef2ff;}
+.success{display:none;text-align:center;}
+.card{background:#fff;border-radius:10px;padding:15px;margin-top:10px;}
+</style>
+</head>
+<body>
+<div class="wrapper">
+<div class="left">
+<h1>Bulk Order Collection</h1>
+<p>Professional bulk order system with automation.</p>
+</div>
+<div class="right">
+
+<div class="form-box" id="formContainer">
+<h2>Order Details</h2>
+<form id="orderForm">
+<input type="text" id="name" placeholder="Full Name" required>
+<input type="tel" id="phone" placeholder="Phone Number" required>
+<input type="email" id="email" placeholder="Email Address" required>
+
+<h4>Select Product</h4>
+<div class="products">
+<div class="product-card" data-name="Flowers">Flowers</div>
+<div class="product-card" data-name="Keychain">Keychain</div>
+<div class="product-card" data-name="Hair Accessories">Hair Accessories</div>
+<div class="product-card" data-name="Home Decor">Home Decor</div>
+<div class="product-card" data-name="Bouquet">Bouquet</div>
+</div>
+
+<input type="hidden" id="product">
+<input type="number" id="quantity" placeholder="Bulk Quantity" required>
+<input type="tel" id="whatsapp" placeholder="WhatsApp Number">
+<label><input type="checkbox" id="sameNumber"> Same as Contact</label>
+<button type="submit">Submit Inquiry</button>
+</form>
+</div>
+
+<div class="form-box success" id="successContainer">
+<h2>✅ Submitted</h2>
+<p>Your data is saved.</p>
+<div class="card" id="output"></div>
+<a id="waBtn" target="_blank"><button>Send WhatsApp Message</button></a>
+</div>
+
+</div>
+</div>
+
+<script>
+let selectedProduct="";
+document.querySelectorAll('.product-card').forEach(card=>{
+card.addEventListener('click',()=>{
+document.querySelectorAll('.product-card').forEach(c=>c.classList.remove('selected'));
+card.classList.add('selected');
+selectedProduct=card.dataset.name;
+document.getElementById('product').value=selectedProduct;
+});
+});
+
+const phoneInput=document.getElementById('phone');
+const whatsappInput=document.getElementById('whatsapp');
+const checkbox=document.getElementById('sameNumber');
+
+checkbox.addEventListener('change',()=>{
+if(checkbox.checked){whatsappInput.value=phoneInput.value;whatsappInput.disabled=true;}else{whatsappInput.disabled=false;whatsappInput.value='';}
+});
+
+document.getElementById('orderForm').addEventListener('submit',function(e){
+e.preventDefault();
+
+if(!selectedProduct){alert('Please select a product');return;}
+
+const data={
+name:name.value,
+phone:phone.value,
+email:email.value,
+product:selectedProduct,
+quantity:quantity.value,
+whatsapp:whatsapp.value
+};
+
+fetch('YOUR_GOOGLE_SCRIPT_URL',{method:'POST',body:JSON.stringify(data)});
+
+const msg=`Hello, I ordered ${data.product} Quantity: ${data.quantity}`;
+document.getElementById('waBtn').href=`https://wa.me/${data.whatsapp}?text=${encodeURIComponent(msg)}`;
+
+formContainer.style.display='none';
+successContainer.style.display='block';
+
+output.innerHTML=`
+<p><b>Name:</b> ${data.name}</p>
+<p><b>Phone:</b> ${data.phone}</p>
+<p><b>Email:</b> ${data.email}</p>
+<p><b>Product:</b> ${data.product}</p>
+<p><b>Quantity:</b> ${data.quantity}</p>
+<p><b>WhatsApp:</b> ${data.whatsapp}</p>`;
+});
+</script>
+</body>
+</html>
